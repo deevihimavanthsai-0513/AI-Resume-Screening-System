@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Resume Screening System</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 40px;
+            background-color: #f4f6f9;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+        textarea, input {
+            width: 100%;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            padding: 8px;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        table {
+            margin-top: 30px;
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h1>AI Resume Screening System</h1>
+
+<form method="POST" enctype="multipart/form-data">
+    <label>Upload Resumes:</label>
+    <input type="file" name="resume" multiple>
+
+    <label>Job Description:</label>
+    <textarea name="job_desc" rows="6"></textarea>
+
+    <button type="submit">Analyze Candidates</button>
+</form>
+
+{% if results %}
+<h2>Candidate Ranking</h2>
+<table>
+    <tr>
+        <th>Rank</th>
+        <th>Candidate Name</th>
+        <th>Match Score (%)</th>
+        <th>Skills</th>
+    </tr>
+
+    {% for candidate in results %}
+    <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ candidate.name }}</td>
+        <td>{{ candidate.score }}</td>
+        <td>{{ candidate.skills }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+</body>
+</html>
