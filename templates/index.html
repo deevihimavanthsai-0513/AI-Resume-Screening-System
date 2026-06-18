@@ -1,87 +1,258 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>AI Resume Screening System</title>
+    <title>AI-Powered Resume Screening & Candidate Ranking System</title>
+
     <style>
         body {
-            font-family: Arial;
+            font-family: Arial, sans-serif;
             margin: 40px;
-            background-color: #f4f6f9;
+            background:
+                linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)),
+                url("{{ url_for('static', filename='img.png') }}");
+            background-size: cover;
+            background-attachment: fixed;
+            color: white;
         }
+
         h1 {
-            color: #2c3e50;
+            color: #00e6ff;
+            text-shadow: 0px 0px 15px rgba(0,230,255,0.6);
+            margin-bottom: 10px;
         }
+
+        .subtitle {
+            font-size: 18px;
+            color: #e0e0e0;
+            margin-bottom: 25px;
+        }
+
         form {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.3);
         }
-        textarea, input {
+
+        label {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        input[type="file"] {
+            color: white;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
             width: 100%;
             margin-top: 10px;
-            margin-bottom: 15px;
-            padding: 8px;
-        }
-        button {
-            padding: 10px 15px;
-            background-color: #3498db;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: rgba(255,255,255,0.15);
             color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            resize: vertical;
+        }
+
+        textarea::placeholder {
+            color: #d0d0d0;
+        }
+
+        button {
+            padding: 12px 18px;
+            background-color: #00c3ff;
+            color: black;
             border: none;
             cursor: pointer;
-            border-radius: 5px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
         }
+
+        button:hover {
+            background-color: #00a8dd;
+        }
+
+        h2 {
+            margin-top: 35px;
+            color: #00e6ff;
+        }
+
         table {
-            margin-top: 30px;
+            margin-top: 20px;
             width: 100%;
             border-collapse: collapse;
-            background: white;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            overflow: hidden;
         }
+
         th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
+            padding: 14px;
+            border: 1px solid rgba(255,255,255,0.2);
             text-align: center;
         }
+
         th {
-            background-color: #3498db;
+            background-color: rgba(0,195,255,0.7);
             color: white;
+        }
+
+        td {
+            color: white;
+        }
+
+        /* Progress Bar */
+
+        .progress-container {
+            width: 100%;
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            height: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            line-height: 25px;
+            color: white;
+            font-weight: bold;
+            border-radius: 20px;
+            transition: width 0.5s ease-in-out;
+            min-width: 40px;
+        }
+
+        .high {
+            background-color: #2ecc71;
+        }
+
+        .medium {
+            background-color: #f1c40f;
+        }
+
+        .low {
+            background-color: #e74c3c;
+        }
+
+        .matched-skill {
+            color: #00ff99;
+            font-weight: bold;
+        }
+
+        .missing-skill {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #dcdcdc;
+            font-size: 14px;
         }
     </style>
 </head>
+
 <body>
 
-<h1>AI Resume Screening System</h1>
+    <h1>AI-Powered Resume Screening & Candidate Ranking System</h1>
 
-<form method="POST" enctype="multipart/form-data">
-    <label>Upload Resumes:</label>
-    <input type="file" name="resume" multiple>
+    <p class="subtitle">
+        Analyze resumes using NLP, extract skills automatically,
+        compare candidates with job descriptions, and rank applicants
+        based on AI-driven matching scores.
+    </p>
 
-    <label>Job Description:</label>
-    <textarea name="job_desc" rows="6"></textarea>
+    <form method="POST" enctype="multipart/form-data">
 
-    <button type="submit">Analyze Candidates</button>
-</form>
+        <label>Upload Resumes:</label>
+        <input type="file" name="resume" multiple required>
 
-{% if results %}
-<h2>Candidate Ranking</h2>
-<table>
-    <tr>
-        <th>Rank</th>
-        <th>Candidate Name</th>
-        <th>Match Score (%)</th>
-        <th>Skills</th>
-    </tr>
+        <label>Job Description:</label>
+        <textarea
+            name="job_desc"
+            rows="6"
+            placeholder="Paste the Job Description here..."
+            required></textarea>
 
-    {% for candidate in results %}
-    <tr>
-        <td>{{ loop.index }}</td>
-        <td>{{ candidate.name }}</td>
-        <td>{{ candidate.score }}</td>
-        <td>{{ candidate.skills }}</td>
-    </tr>
-    {% endfor %}
-</table>
-{% endif %}
+        <button type="submit">Analyze Candidates</button>
+
+    </form>
+
+    {% if results %}
+
+    <h2>Candidate Ranking</h2>
+
+    <table>
+        <tr>
+            <th>Rank</th>
+            <th>Candidate Name</th>
+            <th>Match Score</th>
+            <th>Matched Skills</th>
+            <th>Missing Skills</th>
+        </tr>
+
+        {% for candidate in results %}
+        <tr>
+
+            <td>{{ loop.index }}</td>
+
+            <td>{{ candidate.name }}</td>
+
+            <td>
+                <div class="progress-container">
+                    <div class="progress-bar
+                        {% if candidate.score >= 70 %}high
+                        {% elif candidate.score >= 40 %}medium
+                        {% else %}low
+                        {% endif %}"
+                        style="width: {{ candidate.score }}%;">
+
+                        {{ "%.2f"|format(candidate.score) }}%
+
+                    </div>
+                </div>
+            </td>
+
+            <td>
+                {% if candidate.skills %}
+                    {% for skill in candidate.skills %}
+                        <span class="matched-skill">
+                            {{ skill }}
+                        </span>{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                {% else %}
+                    None
+                {% endif %}
+            </td>
+
+            <td>
+                {% if candidate.missing %}
+                    {% for skill in candidate.missing %}
+                        <span class="missing-skill">
+                            {{ skill }}
+                        </span>{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <span class="matched-skill">None</span>
+                {% endif %}
+            </td>
+
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% endif %}
+
+    <footer>
+        Developed using Flask • SpaCy • Scikit-Learn • NLP • SQLite
+    </footer>
 
 </body>
 </html>
